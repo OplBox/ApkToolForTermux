@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+# Check if the first argument is 'b' or 'build'
+if [ "$1" = "b" ] || [ "$1" = "build" ]; then
+    # If so, add the -a flag
+    java -jar /data/data/com.termux/files/home/apktool_2.10.0.jar "$1" -a /data/data/com.termux/files/home/prebuilt/linux/aapt2_64 "${@:2}"
+else
+    # Otherwise, run the command as is
+    java -jar /data/data/com.termux/files/home/apktool_2.10.0.jar "$@"
+fi

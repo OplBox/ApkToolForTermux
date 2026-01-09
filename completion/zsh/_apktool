@@ -1,0 +1,101 @@
+#compdef _apktool apktool
+
+# _apktool_global_options: Defines global options for apktool.
+function _apktool_global_options() {
+  _arguments \
+    '-h[Show help message]' \
+    '--help[Show help message]' \
+    '--version[Show version information]' \
+    '-v[Enable verbose output]' \
+    '--verbose[Enable verbose output]'
+}
+
+# _apktool_decode: Completion for the 'decode' command.
+function _apktool_decode() {
+  _arguments \
+    '-f[Force delete destination directory if it exists]' \
+    '--force[Force delete destination directory if it exists]' \
+    '-o[Specify output directory]:output directory:_files -/' \
+    '--output[Specify output directory]:output directory:_files -/' \
+    '-p[Specify framework files path]:framework path:_files -/' \
+    '--frame-path[Specify framework files path]:framework path:_files -/' \
+    '-r[Do not decode resources]' \
+    '--no-res[Do not decode resources]' \
+    '-s[Do not decode source code (smali)]' \
+    '--no-src[Do not decode source code (smali)]' \
+    '--debug[Enable debug mode]' \
+    '--use-aapt2[Use aapt2 for resource processing]' \
+    '--use-aapt[Use aapt for resource processing]' \
+    '--api[Set API-level used in generated smali files]:API level' \
+    '::apk file:_files -g "*.apk"'
+}
+
+# _apktool_build: Completion for the 'build' command.
+function _apktool_build() {
+  _arguments \
+    '-f[Force delete destination directory if it exists]' \
+    '--force[Force delete destination directory if it exists]' \
+    '-o[Specify output APK file name]:output file:_files -g "*.apk"' \
+    '--output[Specify output APK file name]:output file:_files -g "*.apk"' \
+    '-p[Specify framework files path]:framework path:_files -/' \
+    '--frame-path[Specify framework files path]:framework path:_files -/' \
+    '--debug[Enable debug mode]' \
+    '--use-aapt2[Use aapt2 for resource processing]' \
+    '--use-aapt[Use aapt for resource processing]' \
+    '-a[Load aapt/aapt2 binaries from specified location]:aapt path:_files -/' \
+    '--aapt[Load aapt/aapt2 binaries from specified location]:aapt path:_files -/' \
+    '--api[Set API-level of the smali files to build against]:API level' \
+    '::decoded folder:_files -/'
+}
+
+# _apktool_install_framework: Completion for the 'install-framework' command.
+function _apktool_install_framework() {
+  _arguments \
+    '-p[Specify framework files path]:framework path:_files -/' \
+    '--frame-path[Specify framework files path]:framework path:_files -/' \
+    '-t[Tag frameworks using a specific tag]:tag' \
+    '--tag[Tag frameworks using a specific tag]:tag' \
+    '::framework apk:_files -g "*.apk"'
+}
+
+# _apktool: Main completion function.
+function _apktool() {
+  local -a common_commands
+  common_commands=(
+    'd:decode an APK file'
+    'decode:decode an APK file'
+    'b:build an APK from a decoded folder'
+    'build:build an APK from a decoded folder'
+    'if:install a framework file'
+    'install-framework:install a framework file'
+  )
+
+  local curcontext="$curcontext" state line
+  _arguments -C \
+    '1: :->command' \
+    '*::arg:->args'
+
+  case $state in
+    command)
+      _describe 'apktool command' common_commands
+      ;;
+    args)
+      case $words[1] in
+        d|decode)
+          _apktool_decode
+          ;;
+        b|build)
+          _apktool_build
+          ;;
+        if|install-framework)
+          _apktool_install_framework
+          ;;
+        *)
+          _apktool_global_options
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_apktool "$@"
